@@ -1,0 +1,4 @@
+# Dependências diretas do Extrator (o pip resolve o resto).
+pdfplumber==0.11.9
+pandas==3.0.2
+openpyxl==3.1.5
