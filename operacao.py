@@ -10,10 +10,11 @@ class Operacao:
 
     @property
     def total(self):
+        # Compra = saída de caixa (−); Venda = entrada (+)
         return (
-            self.quantidade * self.valor
+            -self.quantidade * self.valor
             if self.tipo == "Compra"
-            else -self.quantidade * self.valor
+            else self.quantidade * self.valor
         )
 
     def __str__(self):

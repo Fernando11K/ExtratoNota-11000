@@ -1,6 +1,7 @@
-# Notas / PDFs e saídas geradas (conteúdo local)
-fonte/
-planilhas/
+# PDFs de entrada e ficheiros exportados (conteúdo local)
+entrada/
+saida/
+debug_pdf/
 
 # Ambiente Python
 .venv/
@@ -10,6 +11,3 @@ __pycache__/
 
 # IDE
 .idea/
-
-# Debug de extração de PDF (gerado ao correr o script)
-debug_bbox*.png
