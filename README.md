@@ -116,6 +116,10 @@ As taxas reconhecidas no resumo estão em `parsing/resumo_parser.py` (`ROTULOS_C
 - Outras corretoras exigem nova calibração ou extensão do parser.
 - PDFs devem ter texto selecionável (não funciona bem com scan sem OCR).
 
+## Aviso de responsabilidade
+
+Este software é fornecido **sem garantias**. O autor **não se responsabiliza** por erros de extração, decisões de investimento, apuração fiscal, impostos ou qualquer prejuízo decorrente do uso dos dados gerados. Sempre confira os resultados com as notas originais e, se necessário, com um profissional habilitado.
+
 ## Licença
 
 Este projeto é open source sob a [MIT License](LICENSE). Uso, modificação e uso comercial são permitidos, desde que o aviso de copyright seja mantido.
