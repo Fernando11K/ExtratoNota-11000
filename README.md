@@ -2,6 +2,8 @@
 
 Extrai **negócios** (compras/vendas) e **custos** (taxas do resumo financeiro) de notas de corretagem em PDF e exporta para planilhas CSV e Excel.
 
+O projeto **continua em evolução** e passará por atualizações e melhorias ao longo do tempo (novas funcionalidades, correções e suporte a outros layouts/corretoras).
+
 > **Compatibilidade:** atualmente suporta **apenas notas de corretagem da corretora Rico**. PDFs de outras corretoras não serão interpretados corretamente sem adaptação do código.
 
 ## Requisitos
