@@ -1,6 +1,6 @@
 # PDFs de entrada e ficheiros exportados (conteúdo local)
-entrada/
-saida/
+input/
+output/
 debug_pdf/
 
 # Ambiente Python

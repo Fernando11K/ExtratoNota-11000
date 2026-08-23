@@ -1,0 +1,121 @@
+# Extrator
+
+Extrai **negócios** (compras/vendas) e **custos** (taxas do resumo financeiro) de notas de corretagem em PDF e exporta para planilhas CSV e Excel.
+
+> **Compatibilidade:** atualmente suporta **apenas notas de corretagem da corretora Rico**. PDFs de outras corretoras não serão interpretados corretamente sem adaptação do código.
+
+## Requisitos
+
+- Python 3.11+
+- Dependências em `requirements.txt`
+
+## Instalação
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Uso
+
+Coloque os PDFs na pasta `input/` e execute:
+
+```bash
+python main.py
+```
+
+### Opções
+
+| Flag | Padrão | Descrição |
+|------|--------|-----------|
+| `--entrada` | `input/` | Pasta com arquivos `.pdf` |
+| `--saida` | `output/` | Pasta de destino das planilhas |
+| `--debug` | desligado | Gera PNGs em `debug_pdf/` com as áreas de extração |
+
+Exemplos:
+
+```bash
+python main.py --entrada input/ --saida output/
+python main.py --debug
+```
+
+## Saída
+
+Arquivos gerados em `output/`:
+
+| Arquivo | Conteúdo |
+|---------|----------|
+| `extracao.xlsx` | Planilha principal com duas abas |
+| `negocios.csv` | Negócios em CSV |
+| `custos.csv` | Custos em CSV |
+
+### Aba **Negócios**
+
+Colunas: Data Pregão, Tipo Operação, Ativo, Strike, Quantidade, Valor, Total.
+
+- **Compra** → Total negativo (saída de caixa)
+- **Venda** → Total positivo (entrada)
+
+### Aba **Custos**
+
+Colunas: Data Pregão, Descrição, Tipo, Valor.
+
+- Cada taxa do resumo financeiro vira uma linha (Tipo sempre `Custo`)
+- Data mesclada por dia, incluindo a linha **Total** do dia
+- **Total Geral** no rodapé
+
+## Modo debug
+
+Com `--debug`, cada página do PDF gera um PNG em `debug_pdf/`:
+
+| Cor | Área |
+|-----|------|
+| Vermelho | Negócios |
+| Azul | Resumo financeiro |
+| Verde | Data do pregão |
+
+Útil para calibrar as coordenadas (`bbox`) em `config.py` quando o layout da nota mudar.
+
+## Estrutura do projeto
+
+```
+Extrator/
+├── main.py              # CLI e ponto de entrada
+├── pipeline.py          # Orquestração do fluxo
+├── config.py            # Pastas, layout PDF, nomes de arquivos
+├── model/               # Operacao, Custo
+├── parsing/             # Leitura e interpretação do PDF
+└── export/              # Geração de CSV e XLSX
+```
+
+### Fluxo
+
+```
+PDF (input/)
+  → PdfExtractor
+  → PaginaParser (negócios + custos)
+  → exportar_planilhas
+  → output/
+```
+
+## Configuração
+
+O layout do PDF da **Rico** está em `config.py` na classe `PdfLayout`:
+
+- `bbox_data_pregao` — data do pregão
+- `bbox_operacoes` — tabela de negócios
+- `bbox_resumo_financeiro` — taxas e emolumentos
+
+As taxas reconhecidas no resumo estão em `parsing/resumo_parser.py` (`ROTULOS_CUSTO`).
+
+## Limitações
+
+- Funciona **somente com notas da corretora Rico** (layout e rótulos calibrados para esse PDF).
+- Mudanças no layout da nota pela Rico exigem ajuste de `bbox` e possivelmente dos rótulos/regex.
+- Outras corretoras exigem nova calibração ou extensão do parser.
+- PDFs devem ter texto selecionável (não funciona bem com scan sem OCR).
+
+## Autor
+
+**Fernando Mendonça** — [LinkedIn](https://www.linkedin.com/in/fernando11000/)
