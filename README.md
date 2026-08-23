@@ -1,4 +1,4 @@
-# Extrator
+# ExtratoNota 11000
 
 Extrai **negócios** (compras/vendas) e **custos** (taxas do resumo financeiro) de notas de corretagem em PDF e exporta para planilhas CSV e Excel.
 
@@ -80,7 +80,7 @@ Com `--debug`, cada página do PDF gera um PNG em `debug_pdf/`:
 ## Estrutura do projeto
 
 ```
-Extrator/
+ExtratoNota-11000/
 ├── main.py              # CLI e ponto de entrada
 ├── pipeline.py          # Orquestração do fluxo
 ├── config.py            # Pastas, layout PDF, nomes de arquivos
