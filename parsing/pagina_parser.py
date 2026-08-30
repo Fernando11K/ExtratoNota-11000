@@ -6,6 +6,7 @@ from config import LAYOUT_PADRAO, PdfLayout
 from model.custo import Custo
 from model.operacao import Operacao
 from parsing.debug_visualizer import salvar_debug_pagina
+from parsing.linha_grouper import agrupar_linhas_negocios
 from parsing.negocio_parser import NegocioParser
 from parsing.patterns import RE_DATA_PREGAO
 from parsing.resumo_parser import ResumoFinanceiroParser
@@ -51,7 +52,8 @@ class PaginaParser:
             relative=False,
         )
 
-        linhas_negocios = (area_operacoes.extract_text_simple() or "").splitlines()
+        linhas_brutas = (area_operacoes.extract_text_simple() or "").splitlines()
+        linhas_negocios = agrupar_linhas_negocios(linhas_brutas)
         linhas_resumo = (area_resumo.extract_text_simple() or "").splitlines()
 
         custos = self._resumo_parser.parse(linhas_resumo, data_pregao)
