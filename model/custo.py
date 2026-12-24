@@ -10,6 +10,8 @@ class Custo:
 
     @property
     def tipo(self) -> str:
+        if self.descricao in {"Impostos", "I.R.R.F. s/ operações"}:
+            return "IRRF"
         return "Custo"
 
     def __str__(self) -> str:

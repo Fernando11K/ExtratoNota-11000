@@ -63,7 +63,9 @@ def aplicar_formulas_totais_dia(ws, mapa_col: dict, ultima_linha_dados: int) -> 
             linha_inicio -= 1
 
         ws.cell(row=linha, column=coluna_valor).value = (
-            f"=SUM({letra_valor}{linha_inicio}:{letra_valor}{linha_fim})"
+            f'=SUMIF({get_column_letter(mapa_col["Tipo"])}{linha_inicio}:{get_column_letter(mapa_col["Tipo"])}{linha_fim},"Custo",{letra_valor}{linha_inicio}:{letra_valor}{linha_fim})'
+            if "Tipo" in mapa_col
+            else f"=SUM({letra_valor}{linha_inicio}:{letra_valor}{linha_fim})"
         )
 
 
@@ -109,11 +111,19 @@ def preencher_total_geral(
 
     if ultima_linha_dados >= 2 and "Descrição" in mapa_col:
         coluna_descricao = get_column_letter(mapa_col["Descrição"])
-        celula.value = (
-            f'=SUMIF({coluna_descricao}2:{coluna_descricao}{ultima_linha_dados},'
-            f'"<>{ROTULO_TOTAL_DIA}",'
-            f"{letra_valor}2:{letra_valor}{ultima_linha_dados})"
-        )
+        coluna_tipo = mapa_col.get("Tipo")
+        if coluna_tipo:
+            letra_tipo = get_column_letter(coluna_tipo)
+            celula.value = (
+                f'=SUMIF({letra_tipo}2:{letra_tipo}{ultima_linha_dados},"Custo",'
+                f"{letra_valor}2:{letra_valor}{ultima_linha_dados})"
+            )
+        else:
+            celula.value = (
+                f'=SUMIF({coluna_descricao}2:{coluna_descricao}{ultima_linha_dados},'
+                f'"<>{ROTULO_TOTAL_DIA}",'
+                f"{letra_valor}2:{letra_valor}{ultima_linha_dados})"
+            )
     elif ultima_linha_dados >= 2:
         celula.value = f"=SUM({letra_valor}2:{letra_valor}{ultima_linha_dados})"
     else:

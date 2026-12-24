@@ -34,15 +34,17 @@ def exportar_darf(apuracoes: list[ApuracaoMensal], diretorio: Path) -> Path:
                 "Código DARF": CODIGO_DARF,
                 "Lucro Opções (prêmios)": _fmt(ap.lucro_opcoes),
                 "Lucro Ações Vista": _fmt(ap.lucro_acoes_vista),
-                "Ganho Exercícios (est.)": _fmt(ap.lucro_exercicios),
+                "Resultado Exercícios": _fmt(ap.lucro_exercicios),
+                "Lucro Day Trade": _fmt(ap.lucro_day_trade),
                 "Vendas Ações Vista": _fmt(ap.vendas_acoes_vista),
                 "Isento Ações (≤ R$ 20 mil)": "Sim" if ap.isento_acoes else "Não",
                 "Custos Dedutíveis": _fmt(ap.custos_dedutiveis),
                 "Base IR Opções": _fmt(ap.base_calculo_opcoes),
                 "Base IR Ações": _fmt(ap.base_calculo_acoes),
+                "Base IR Day Trade": _fmt(ap.base_calculo_day_trade),
                 "IR Devido Opções (15%)": _fmt(ap.ir_devido_opcoes),
                 "IR Devido Ações (15%)": _fmt(ap.ir_devido_acoes),
-                "IR Devido Exercícios (15%)": _fmt(ap.ir_devido_exercicios),
+                "IR Devido Day Trade (20%)": _fmt(ap.ir_devido_day_trade),
                 "IRRF Dedo-duro (0,005%)": _fmt(ap.irrf_dedo_duro),
                 "IRRF Exercícios (Impostos)": _fmt(ap.irrf_exercicios),
                 "IRRF Total Retido": _fmt(ap.irrf_total),
@@ -96,8 +98,10 @@ def exportar_darf(apuracoes: list[ApuracaoMensal], diretorio: Path) -> Path:
                 {"Item": "Total DARF geral", "Valor": _fmt(sum(ap.darf_a_pagar for ap in apuracoes))},
                 {"Item": "Código receita", "Valor": CODIGO_DARF},
                 {"Item": "Alíquota opções/ações", "Valor": "15%"},
+                {"Item": "Alíquota day trade", "Valor": "20%"},
                 {"Item": "Isenção ações swing", "Valor": "Vendas ≤ R$ 20.000/mês"},
                 {"Item": "Isenção opções", "Valor": "Não há — todo lucro tributa"},
+                {"Item": "Isenção day trade", "Valor": "Não há — todo lucro tributa"},
             ],
         )
         resumo.to_excel(writer, index=False, sheet_name="Resumo")
@@ -115,7 +119,9 @@ def _regra(categoria: str, isento_acoes: bool) -> str:
         if isento_acoes:
             return "Isento: vendas à vista do mês ≤ R$ 20.000 (swing trade)"
         return "15% sobre lucro líquido; deduz IRRF 0,005% das vendas"
-    return "15% sobre ganho de exercício; IR retido na nota (campo Impostos)"
+    if categoria == "EXERCICIO":
+        return "Resultado da ação no strike; IR retido na nota (campo Impostos)"
+    return "15% sobre lucro líquido; deduz IRRF 0,005% das vendas"
 
 
 def _estilizar(ws) -> None:

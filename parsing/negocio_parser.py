@@ -3,7 +3,7 @@ import logging
 from model.operacao import Operacao
 from parsing.decimal_utils import converte_decimal, normaliza_string_decimal
 from parsing.patterns import (
-    RE_ATIVO,
+    RE_ACAO,
     RE_CODIGO_OPCAO,
     RE_QUANTIDADE,
     RE_STRIKE,
@@ -34,11 +34,11 @@ class NegocioParser:
             return None
 
         match_opcao = RE_CODIGO_OPCAO.search(linha)
-        match_ativo = RE_ATIVO.search(linha)
+        match_acao = RE_ACAO.search(linha)
         if match_opcao:
             ativo = match_opcao.group(1)
-        elif match_ativo:
-            ativo = match_ativo.group(1) or match_ativo.group(2) or match_ativo.group(3)
+        elif match_acao:
+            ativo = match_acao.group(1)
         else:
             log.warning(
                 "Linha ignorada (pregão %s): %s",

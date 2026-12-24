@@ -79,7 +79,8 @@ def custos_para_dataframe(
             grupo_valores = []
 
         dados.append(_linha_custo(custo))
-        grupo_valores.append(custo.valor)
+        if custo.tipo == "Custo":
+            grupo_valores.append(custo.valor)
 
     dados.append(_linha_total_dia(sum(grupo_valores), grupo_data))
     return pd.DataFrame(dados)

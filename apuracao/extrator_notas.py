@@ -11,7 +11,12 @@ import pdfplumber
 
 from config import LAYOUT_PADRAO
 from parsing.linha_grouper import agrupar_linhas_negocios
-from parsing.patterns import RE_TRECHO_BOVESPA, RE_VALOR_MONETARIO
+from parsing.patterns import (
+    RE_ACAO,
+    RE_CODIGO_OPCAO,
+    RE_TRECHO_BOVESPA,
+    RE_VALOR_MONETARIO,
+)
 
 ALIQUOTA_IR_OPCOES = Decimal("0.15")
 ALIQUOTA_IR_ACOES = Decimal("0.15")
@@ -56,6 +61,10 @@ class ResumoNota:
     taxa_liquidacao: Decimal = Decimal("0")
     taxa_registro: Decimal = Decimal("0")
     taxa_transf: Decimal = Decimal("0")
+    taxa_termo: Decimal = Decimal("0")
+    taxa_ana: Decimal = Decimal("0")
+    execucao: Decimal = Decimal("0")
+    taxa_custodia: Decimal = Decimal("0")
     operacoes: list[OperacaoFiscal] = field(default_factory=list)
 
     @property
@@ -66,6 +75,10 @@ class ResumoNota:
             + self.taxa_liquidacao
             + self.taxa_registro
             + self.taxa_transf
+            + self.taxa_termo
+            + self.taxa_ana
+            + self.execucao
+            + self.taxa_custodia
         )
 
 
@@ -90,11 +103,13 @@ def _extrair_decimal(texto: str, padrao: str) -> Decimal:
     return _br(match.group(1)) if match else Decimal("0")
 
 
-def _classificar(linha: str, ativo: str, preco: Decimal) -> str:
-    if "EXERC" in linha or (ativo.endswith("E") and preco > Decimal("10")):
+def _classificar(linha: str, ativo: str, preco: Decimal, eh_acao: bool) -> str:
+    if "EXERC" in linha:
         return "EXERCICIO"
-    if "VISTA" in linha:
+    if eh_acao:
         return "ACAO_VISTA"
+    if ativo.endswith("E") and preco > Decimal("10"):
+        return "EXERCICIO"
     return "OPCAO"
 
 
@@ -126,17 +141,19 @@ def _parse_operacao(
     preco = _br(valores[-2] if len(valores) >= 2 else valores[-1])
 
     ativo = ""
-    match_vista = re.search(r"VISTA\s+(\w+)", linha)
-    match_opcao = re.search(r"(?:OPCAO DE\s+)?([A-Z]{4,8}\d{3}[A-Z]?)", linha)
-    if match_vista:
-        ativo = match_vista.group(1)
+    eh_acao = False
+    match_opcao = RE_CODIGO_OPCAO.search(linha)
+    match_acao = RE_ACAO.search(linha)
+    if match_acao:
+        ativo = match_acao.group(1)
+        eh_acao = True
     elif match_opcao:
         ativo = match_opcao.group(1)
 
     if not ativo:
         return None
 
-    categoria = _classificar(linha, ativo, preco)
+    categoria = _classificar(linha, ativo, preco, eh_acao)
     tipo_label = "Compra" if tipo_cv == "C" else "Venda"
     descricao = f"{tipo_label} {categoria.replace('_', ' ').title()} {ativo} @ R$ {preco}"
 
@@ -195,6 +212,16 @@ def extrair_notas(diretorio: Path) -> list[ResumoNota]:
                     taxa_transf=_extrair_decimal(
                         texto_pagina,
                         r"Taxa de Transf\. de Ativos\s+([\d.,]+)",
+                    ),
+                    taxa_termo=_extrair_decimal(
+                        texto_pagina,
+                        r"Taxa de termo/opções\s+([\d.,]+)",
+                    ),
+                    taxa_ana=_extrair_decimal(texto_pagina, r"Taxa A\.N\.A\.\s+([\d.,]+)"),
+                    execucao=_extrair_decimal(texto_pagina, r"Execução\s+([\d.,]+)"),
+                    taxa_custodia=_extrair_decimal(
+                        texto_pagina,
+                        r"Taxa de Custódia\s+([\d.,]+)",
                     ),
                 )
 
