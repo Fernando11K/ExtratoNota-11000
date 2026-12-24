@@ -10,6 +10,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 
 from apuracao.extrator_notas import CODIGO_DARF
 from apuracao.ir import ApuracaoMensal
+from export.sheet_graficos import adicionar_graficos_darf
 
 
 def _fmt(valor: Decimal | float) -> float:
@@ -108,6 +109,8 @@ def exportar_darf(apuracoes: list[ApuracaoMensal], diretorio: Path) -> Path:
 
         for nome in writer.sheets:
             _estilizar(writer.sheets[nome])
+
+        adicionar_graficos_darf(writer.book, df_mensal, df_ops)
 
     return caminho
 

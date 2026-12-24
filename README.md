@@ -56,10 +56,10 @@ Arquivos gerados em `output/`:
 
 | Arquivo | Conteúdo |
 |---------|----------|
-| `extracao.xlsx` | Planilha principal com duas abas |
+| `extracao.xlsx` | Planilha principal com negócios, custos e gráficos |
 | `negocios.csv` | Negócios em CSV |
 | `custos.csv` | Custos em CSV |
-| `darf_apuracao.xlsx` | Apuração mensal de IR e DARF, gerada com `--darf` |
+| `darf_apuracao.xlsx` | Apuração mensal de IR e DARF, com gráficos, gerada com `--darf` |
 
 ### Aba **Negócios**
 
@@ -75,6 +75,10 @@ Colunas: Data Pregão, Descrição, Tipo, Valor.
 - Cada taxa do resumo financeiro vira uma linha (Tipo sempre `Custo`)
 - Data mesclada por dia, incluindo a linha **Total** do dia
 - **Total Geral** no rodapé
+
+### Aba **Gráficos**
+
+A planilha de extração ganha a aba **Gráficos**, com a situação atual, o resultado líquido mês a mês, o resultado de caixa e o fluxo de caixa por ativo. O resultado líquido considera o estoque a preço de custo: compra de ação não entra como prejuízo. A planilha da DARF também ganha a aba **Gráficos**, com a DARF a pagar, o resultado por modalidade e o resultado apurado por ativo.
 
 ## Modo debug
 

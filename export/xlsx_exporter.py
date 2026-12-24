@@ -5,6 +5,7 @@ import pandas as pd
 from config import ABA_CUSTOS, ABA_NEGOCIOS, XLSX_EXTRACAO
 from export.mapper import larguras_custos, larguras_negocios
 from export.sheet_custos import estilizar_aba as estilizar_custos
+from export.sheet_graficos import adicionar_graficos_extracao
 from export.sheet_negocios import estilizar_aba as estilizar_negocios
 
 
@@ -32,5 +33,6 @@ def exportar_xlsx(
             colunas_custos,
             larguras_custos(),
         )
+        adicionar_graficos_extracao(writer.book, df_negocios, df_custos)
 
     return caminho

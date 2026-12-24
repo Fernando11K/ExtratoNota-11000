@@ -12,6 +12,7 @@ CSV_CUSTOS = "custos.csv"
 XLSX_EXTRACAO = "extracao.xlsx"
 ABA_NEGOCIOS = "Negócios"
 ABA_CUSTOS = "Custos"
+ABA_GRAFICOS = "Gráficos"
 
 
 # Coordenadas: (x0, y0, x1, y1)
