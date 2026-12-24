@@ -27,6 +27,12 @@ Coloque os PDFs na pasta `input/` e execute:
 python main.py
 ```
 
+Para gerar a planilha de apuração de DARF:
+
+```bash
+python main.py --darf
+```
+
 ### Opções
 
 | Flag | Padrão | Descrição |
@@ -34,12 +40,14 @@ python main.py
 | `--entrada` | `input/` | Pasta com arquivos `.pdf` |
 | `--saida` | `output/` | Pasta de destino das planilhas |
 | `--debug` | desligado | Gera PNGs em `debug_pdf/` com as áreas de extração |
+| `--darf` | desligado | Gera a planilha de apuração de DARF (IR) em `output/darf_apuracao.xlsx` |
 
 Exemplos:
 
 ```bash
 python main.py --entrada input/ --saida output/
 python main.py --debug
+python main.py --darf
 ```
 
 ## Saída
@@ -51,6 +59,7 @@ Arquivos gerados em `output/`:
 | `extracao.xlsx` | Planilha principal com duas abas |
 | `negocios.csv` | Negócios em CSV |
 | `custos.csv` | Custos em CSV |
+| `darf_apuracao.xlsx` | Apuração mensal de IR e DARF, gerada com `--darf` |
 
 ### Aba **Negócios**
 
